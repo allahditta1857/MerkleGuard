@@ -1,0 +1,14 @@
+# GitHub Pages configuration for MerkleGuard
+# Disables Jekyll processing so assets/js ES modules are served as-is
+# without Jekyll accidentally mangling file:// or module paths.
+theme: null
+plugins: []
+exclude:
+  - "cpp/"
+  - "tests/"
+  - "DEVELOPMENT_STATUS.md"
+  - "*.md"
+include:
+  - "index.html"
+  - "assets/"
+  - "docs/"

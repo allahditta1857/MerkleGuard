@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MerkleGuard — Web-Based Merkle Tree Data Integrity Verifier</title>
+    <!-- Inter font via Google Fonts — improves typography on all platforms -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/dashboard.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Left Sidebar Navigation -->
+        <aside class="sidebar" id="app-sidebar" aria-label="Primary Navigation">
+            <div class="sidebar-brand">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+                        <path d="M16 3L28 8.5V16C28 22.8 22.8 27.6 16 29.5C9.2 27.6 4 22.8 4 16V8.5L16 3Z" stroke="currentColor" stroke-width="2.2" />
+                        <circle cx="16" cy="11" r="2.2" fill="currentColor" />
+                        <circle cx="10.5" cy="20" r="2" fill="#06B6D4" />
+                        <circle cx="21.5" cy="20" r="2" fill="#06B6D4" />
+                        <path d="M16 13.2L11.5 18.2M16 13.2L20.5 18.2" stroke="#06B6D4" stroke-width="1.8" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-name">MerkleGuard</span>
+                    <span class="brand-tagline">Trust Every Block. Verify Every Hash.</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-group-label">Overview</div>
+                <button type="button" class="nav-item is-active" data-route-link="dashboard">
+                    <span class="nav-icon" aria-hidden="true">◈</span>
+                    <span>Dashboard</span>
+                </button>
+
+                <div class="nav-group-label">Core Engine</div>
+                <button type="button" class="nav-item" data-route-link="builder">
+                    <span class="nav-icon" aria-hidden="true">🧱</span>
+                    <span>Build Merkle Tree</span>
+                </button>
+                <button type="button" class="nav-item" data-route-link="explorer">
+                    <span class="nav-icon" aria-hidden="true">🌲</span>
+                    <span>Tree Explorer</span>
+                </button>
+                <button type="button" class="nav-item" data-route-link="integrity">
+                    <span class="nav-icon" aria-hidden="true">🛡️</span>
+                    <span>Integrity Checker</span>
+                </button>
+
+                <div class="nav-group-label">Proofs &amp; Updates</div>
+                <button type="button" class="nav-item" data-route-link="proof-gen">
+                    <span class="nav-icon" aria-hidden="true">🔑</span>
+                    <span>Proof Generator</span>
+                </button>
+                <button type="button" class="nav-item" data-route-link="proof-verify">
+                    <span class="nav-icon" aria-hidden="true">✓</span>
+                    <span>Proof Verifier</span>
+                </button>
+                <button type="button" class="nav-item" data-route-link="updater">
+                    <span class="nav-icon" aria-hidden="true">⚡</span>
+                    <span>Block Updater</span>
+                </button>
+
+                <div class="nav-group-label">Analysis &amp; Reports</div>
+                <button type="button" class="nav-item" data-route-link="complexity">
+                    <span class="nav-icon" aria-hidden="true">∑</span>
+                    <span>Complexity Analysis</span>
+                </button>
+                <button type="button" class="nav-item" data-route-link="benchmark">
+                    <span class="nav-icon" aria-hidden="true">📊</span>
+                    <span>Benchmark Lab</span>
+                </button>
+                <button type="button" class="nav-item" data-route-link="export">
+                    <span class="nav-icon" aria-hidden="true">📦</span>
+                    <span>Export Center</span>
+                </button>
+                <button type="button" class="nav-item" data-route-link="about">
+                    <span class="nav-icon" aria-hidden="true">📘</span>
+                    <span>About Project</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="privacy-badge">
+                    <span class="status-dot dot-green" aria-hidden="true"></span>
+                    <span>100% Client-Side Processing</span>
+                </div>
+                <div class="sidebar-meta">CSC-232 • Group AoA-Fall-7</div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="workspace">
+            <!-- Top Header -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="btn-icon mobile-menu-btn" id="mobile-menu-toggle" aria-label="Toggle navigation menu">
+                        ☰
+                    </button>
+                    <div>
+                        <h1 class="page-title" id="page-title">Dashboard</h1>
+                        <p class="page-subtitle" id="page-subtitle">Session telemetry, current Merkle root fingerprint, and quick workflows</p>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <div class="system-status-pill" id="crypto-status-pill" title="Web Crypto API SHA-256 Availability">
+                        <span class="status-dot dot-green" id="crypto-status-dot"></span>
+                        <span id="crypto-status-text">Checking Web Crypto...</span>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="theme-toggle-btn" aria-label="Toggle dark or light theme">
+                        <span id="theme-toggle-icon">☀️</span>
+                        <span id="theme-toggle-label">Light</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Client-Side Privacy Notice -->
+            <div class="privacy-banner" role="note">
+                <span class="privacy-banner-icon" aria-hidden="true">🔒</span>
+                <span>
+                    <strong>Local Privacy Guarantee:</strong>
+                    Your files and text are processed locally in your browser. MerkleGuard does not upload your data to a remote server.
+                </span>
+            </div>
+
+            <!-- Main Content Container -->
+            <main class="main-content">
+
+                <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+                <section id="view-dashboard" class="module-view is-active">
+                    <div class="kpi-grid">
+                        <article class="kpi-card">
+                            <div class="kpi-header">
+                                <span class="kpi-label">Current Merkle Root</span>
+                                <button type="button" class="btn-ghost btn-xs" id="dash-copy-root-btn" title="Copy current Merkle root">Copy</button>
+                            </div>
+                            <div class="kpi-value mono-truncate" id="dash-root-value">—</div>
+                            <div class="kpi-foot" id="dash-root-sub">No dataset processed yet</div>
+                        </article>
+
+                        <article class="kpi-card">
+                            <div class="kpi-header">
+                                <span class="kpi-label">Total Data Blocks</span>
+                                <span class="badge badge-blue" id="dash-blocksize-badge">1024 B/block</span>
+                            </div>
+                            <div class="kpi-value" id="dash-blocks-value">0</div>
+                            <div class="kpi-foot" id="dash-height-sub">Tree height: —</div>
+                        </article>
+
+                        <article class="kpi-card">
+                            <div class="kpi-header">
+                                <span class="kpi-label">Dataset Size</span>
+                                <span class="badge badge-cyan" id="dash-source-badge">No Input</span>
+                            </div>
+                            <div class="kpi-value" id="dash-size-value">0 B</div>
+                            <div class="kpi-foot" id="dash-dataset-name">Waiting for text or file</div>
+                        </article>
+
+                        <article class="kpi-card">
+                            <div class="kpi-header">
+                                <span class="kpi-label">Integrity Status</span>
+                                <span class="badge badge-neutral" id="dash-integrity-badge">Idle</span>
+                            </div>
+                            <div class="kpi-value kpi-status-text" id="dash-integrity-value">Not Checked</div>
+                            <div class="kpi-foot" id="dash-integrity-sub">Save a reference tree to compare</div>
+                        </article>
+                    </div>
+
+                    <div class="grid-two-col">
+                        <section class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <h2>Quick Actions</h2>
+                                    <p class="panel-desc">Jump straight into core MerkleGuard workflows or run the classroom demonstration.</p>
+                                </div>
+                            </div>
+                            <div class="quick-actions-grid">
+                                <button type="button" class="action-tile" data-route-link="builder">
+                                    <span class="action-tile-icon">🧱</span>
+                                    <span class="action-tile-title">Build New Tree</span>
+                                    <span class="action-tile-desc">Load text, binary file, or sample data</span>
+                                </button>
+                                <button type="button" class="action-tile" data-route-link="integrity">
+                                    <span class="action-tile-icon">🛡️</span>
+                                    <span class="action-tile-title">Verify File / Detect Tamper</span>
+                                    <span class="action-tile-desc">Locate modified blocks recursively</span>
+                                </button>
+                                <button type="button" class="action-tile" data-route-link="proof-gen">
+                                    <span class="action-tile-icon">🔑</span>
+                                    <span class="action-tile-title">Generate Proof</span>
+                                    <span class="action-tile-desc">Create O(log n) sibling audit path</span>
+                                </button>
+                                <button type="button" class="action-tile" data-route-link="explorer">
+                                    <span class="action-tile-icon">🌲</span>
+                                    <span class="action-tile-title">Explore Tree</span>
+                                    <span class="action-tile-desc">Inspect interactive SVG hierarchy</span>
+                                </button>
+                            </div>
+
+                            <div class="demo-callout">
+                                <div>
+                                    <strong>One-Click Classroom Demonstration</strong>
+                                    <p class="muted-sm">Loads the 4-block reference dataset, simulates tampering on Block #1, localizes the modification, and highlights the tampered path in Tree Explorer.</p>
+                                </div>
+                                <button type="button" class="btn btn-primary" id="dash-run-demo-btn">
+                                    Run Live Tamper Demo
+                                </button>
+                            </div>
+                        </section>
+
+                        <section class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <h2>Session Activity</h2>
+                                    <p class="panel-desc">Live metrics from the current browser session only (no fabricated history).</p>
+                                </div>
+                            </div>
+                            <dl class="telemetry-list">
+                                <div class="telemetry-row">
+                                    <dt>Datasets Processed This Session</dt>
+                                    <dd id="dash-session-files">0</dd>
+                                </div>
+                                <div class="telemetry-row">
+                                    <dt>Reference Tree Stored</dt>
+                                    <dd id="dash-ref-status">None</dd>
+                                </div>
+                                <div class="telemetry-row">
+                                    <dt>Hash Function &amp; Domain Separation</dt>
+                                    <dd><code>SHA-256 (0x00 leaf / 0x01 internal)</code></dd>
+                                </div>
+                                <div class="telemetry-row">
+                                    <dt>Odd-Node Rule</dt>
+                                    <dd>Promote unchanged (RFC 6962 style)</dd>
+                                </div>
+                                <div class="telemetry-row">
+                                    <dt>Last Operation</dt>
+                                    <dd id="dash-last-op">Session initialized — waiting for input</dd>
+                                </div>
+                            </dl>
+                        </section>
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 2: BUILD MERKLE TREE ==================== -->
+                <section id="view-builder" class="module-view" hidden>
+                    <div class="grid-two-col builder-layout">
+                        <!-- Module 2: Data Input & Chunking -->
+                        <section class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <h2>1. Data Input &amp; Chunking</h2>
+                                    <p class="panel-desc">Provide UTF-8 text, raw binary files, or preset sample datasets.</p>
+                                </div>
+                            </div>
+
+                            <div class="tab-bar" role="tablist" aria-label="Input mode">
+                                <button type="button" class="tab-btn is-active" data-input-tab="text" role="tab" aria-selected="true">Text Input</button>
+                                <button type="button" class="tab-btn" data-input-tab="file" role="tab" aria-selected="false">File Upload</button>
+                                <button type="button" class="tab-btn" data-input-tab="sample" role="tab" aria-selected="false">Sample Data</button>
+                            </div>
+
+                            <!-- Text Tab -->
+                            <div id="input-pane-text" class="tab-pane is-active">
+                                <label for="builder-text-input" class="field-label">Input Text (Encoded as UTF-8 bytes)</label>
+                                <textarea id="builder-text-input" class="code-textarea" rows="7" placeholder="Enter text to chunk and hash into a Merkle Tree..."></textarea>
+                                <div class="input-meta-bar">
+                                    <span id="builder-text-bytes">0 UTF-8 bytes</span>
+                                    <button type="button" class="btn-ghost btn-xs" id="builder-load-4block-text-btn">Insert 4-Block Sample Text</button>
+                                </div>
+                            </div>
+
+                            <!-- File Tab -->
+                            <div id="input-pane-file" class="tab-pane" hidden>
+                                <label for="builder-file-input" class="dropzone" id="builder-dropzone">
+                                    <input type="file" id="builder-file-input" class="visually-hidden">
+                                    <span class="dropzone-icon" aria-hidden="true">📁</span>
+                                    <span class="dropzone-title">Click to select a file or drag &amp; drop here</span>
+                                    <span class="dropzone-sub" id="builder-file-info">Raw bytes preserved via Browser File API — never uploaded</span>
+                                </label>
+                            </div>
+
+                            <!-- Sample Tab -->
+                            <div id="input-pane-sample" class="tab-pane" hidden>
+                                <label for="builder-sample-select" class="field-label">Choose Demonstration Dataset</label>
+                                <select id="builder-sample-select" class="select-input"></select>
+                                <p class="sample-desc" id="builder-sample-desc"></p>
+                                <button type="button" class="btn btn-secondary btn-sm" id="builder-apply-sample-btn">Load Selected Sample into Builder</button>
+                            </div>
+
+                            <div class="form-row-grid">
+                                <div>
+                                    <label for="builder-block-size" class="field-label">Block Size (Chunk Size)</label>
+                                    <select id="builder-block-size" class="select-input">
+                                        <option value="256">256 bytes</option>
+                                        <option value="512">512 bytes</option>
+                                        <option value="1024" selected>1024 bytes (1 KiB — Default)</option>
+                                        <option value="2048">2048 bytes (2 KiB)</option>
+                                        <option value="4096">4096 bytes (4 KiB)</option>
+                                    </select>
+                                </div>
+                                <div class="checkbox-align">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="builder-save-ref-cb" checked>
+                                        <span>Also store as Reference Tree for Integrity Checker</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-primary" id="builder-process-btn">Build Merkle Tree</button>
+                                <button type="button" class="btn btn-secondary" id="builder-clear-btn">Clear Input</button>
+                            </div>
+
+                            <div class="info-note">
+                                <strong>Empty Input Policy:</strong> 0-byte inputs produce 0 blocks (<code>n = 0</code>) and an empty tree state (<code>root = null</code>), handled consistently across JavaScript and C++.
+                            </div>
+                        </section>
+
+                        <!-- Module 3: Merkle Tree Builder Output -->
+                        <section class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <h2>2. Merkle Tree Construction Output</h2>
+                                    <p class="panel-desc">Live chunking metrics, domain-separated hashing summary, and calculated Merkle Root.</p>
+                                </div>
+                                <button type="button" class="btn btn-secondary btn-sm" data-route-link="explorer">Open Tree Explorer</button>
+                            </div>
+
+                            <div class="stat-pills-grid">
+                                <div class="stat-mini">
+                                    <span class="stat-mini-label">Original Size</span>
+                                    <strong id="build-stat-size">0 B</strong>
+                                </div>
+                                <div class="stat-mini">
+                                    <span class="stat-mini-label">Selected Block Size</span>
+                                    <strong id="build-stat-blocksize">1024 B</strong>
+                                </div>
+                                <div class="stat-mini">
+                                    <span class="stat-mini-label">Total Blocks (n)</span>
+                                    <strong id="build-stat-blocks">0</strong>
+                                </div>
+                                <div class="stat-mini">
+                                    <span class="stat-mini-label">Final Block Size</span>
+                                    <strong id="build-stat-finalblock">0 B</strong>
+                                </div>
+                                <div class="stat-mini">
+                                    <span class="stat-mini-label">Tree Height</span>
+                                    <strong id="build-stat-height">0</strong>
+                                </div>
+                                <div class="stat-mini">
+                                    <span class="stat-mini-label">SHA-256 Calls / Promoted</span>
+                                    <strong id="build-stat-ops">0 / 0</strong>
+                                </div>
+                            </div>
+
+                            <div class="root-result-box">
+                                <div class="root-result-head">
+                                    <span class="field-label">Calculated Merkle Root (64-char SHA-256 Hex)</span>
+                                    <button type="button" class="btn-ghost btn-xs" id="builder-copy-root-btn">Copy Root</button>
+                                </div>
+                                <code class="hash-display" id="builder-root-output">Build a tree to compute the Merkle Root...</code>
+                            </div>
+
+                            <h3 class="subsection-title">Tree Levels Breakdown</h3>
+                            <div id="builder-levels-summary" class="levels-pills-wrap">
+                                <span class="muted-sm">No tree levels yet.</span>
+                            </div>
+                        </section>
+                    </div>
+
+                    <section class="panel mt-16">
+                        <div class="panel-header">
+                            <div>
+                                <h2>Data Blocks &amp; Leaf Hashes (Level 0)</h2>
+                                <p class="panel-desc">Each block is hashed as <code>H(0x00 || blockBytes)</code>. Click Proof or Update to inspect a specific block.</p>
+                            </div>
+                        </div>
+                        <div class="table-scroll">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Block #</th>
+                                        <th>Size (Bytes)</th>
+                                        <th>Safe Content Preview</th>
+                                        <th>Leaf Hash (0x00 || block)</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="builder-blocks-tbody">
+                                    <tr>
+                                        <td colspan="5" class="table-empty">No blocks generated yet. Process text, a file, or a sample above.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- ==================== VIEW 3: TREE EXPLORER ==================== -->
+                <section id="view-explorer" class="module-view" hidden>
+                    <section class="panel explorer-panel">
+                        <div class="explorer-toolbar">
+                            <div class="btn-group-sm">
+                                <button type="button" class="btn btn-secondary btn-sm" id="svg-zoom-in-btn" title="Zoom In">＋ Zoom In</button>
+                                <button type="button" class="btn btn-secondary btn-sm" id="svg-zoom-out-btn" title="Zoom Out">－ Zoom Out</button>
+                                <button type="button" class="btn btn-secondary btn-sm" id="svg-fit-btn" title="Fit to Screen">⊡ Fit Screen</button>
+                                <button type="button" class="btn btn-secondary btn-sm" id="svg-reset-btn" title="Reset View">↺ Reset</button>
+                            </div>
+                            <div class="explorer-controls-right">
+                                <label for="explorer-leaf-select" class="inline-label">Highlight Proof Path:</label>
+                                <select id="explorer-leaf-select" class="select-input select-sm"></select>
+                                <button type="button" class="btn btn-secondary btn-sm" id="explorer-clear-highlight-btn">Clear Highlight</button>
+                            </div>
+                        </div>
+
+                        <div class="tree-legend">
+                            <span class="legend-item"><span class="legend-dot dot-root"></span> Root</span>
+                            <span class="legend-item"><span class="legend-dot dot-internal"></span> Internal (0x01)</span>
+                            <span class="legend-item"><span class="legend-dot dot-promoted"></span> Promoted Odd Node</span>
+                            <span class="legend-item"><span class="legend-dot dot-leaf"></span> Leaf (0x00)</span>
+                            <span class="legend-item"><span class="legend-dot dot-auth"></span> Auth / Update Path</span>
+                            <span class="legend-item"><span class="legend-dot dot-sibling"></span> Proof Sibling</span>
+                            <span class="legend-item"><span class="legend-dot dot-tamper"></span> Tampered Branch</span>
+                            <span class="legend-item"><span class="legend-dot dot-matched"></span> Matched / Pruned</span>
+                        </div>
+
+                        <div class="explorer-split">
+                            <div class="svg-stage-wrap">
+                                <div class="svg-viewport" id="tree-svg-viewport"></div>
+                                <div class="svg-tooltip" id="tree-svg-tooltip" hidden></div>
+                            </div>
+
+                            <aside class="node-inspector" id="tree-node-inspector">
+                                <h3>Node Inspector</h3>
+                                <p class="muted-sm" id="inspector-hint">Click any node in the SVG tree to inspect its full SHA-256 digest, domain prefix, leaf coverage, and actions.</p>
+                                <div id="inspector-details" hidden>
+                                    <dl class="inspector-dl">
+                                        <dt>Node Role</dt>
+                                        <dd id="insp-role">—</dd>
+                                        <dt>Position</dt>
+                                        <dd id="insp-pos">—</dd>
+                                        <dt>Block Coverage</dt>
+                                        <dd id="insp-range">—</dd>
+                                        <dt>Odd-Node Promotion</dt>
+                                        <dd id="insp-promoted">—</dd>
+                                        <dt>Full 64-Char Hash</dt>
+                                        <dd><code class="hash-wrap" id="insp-hash">—</code></dd>
+                                        <dt id="insp-preview-label">Block Preview</dt>
+                                        <dd id="insp-preview" class="preview-box">—</dd>
+                                    </dl>
+                                    <div class="btn-group-col">
+                                        <button type="button" class="btn btn-secondary btn-sm" id="insp-copy-hash-btn">Copy Node Hash</button>
+                                        <button type="button" class="btn btn-primary btn-sm" id="insp-gen-proof-btn" hidden>Generate Proof for This Block</button>
+                                        <button type="button" class="btn btn-secondary btn-sm" id="insp-update-block-btn" hidden>Update This Block</button>
+                                    </div>
+                                </div>
+                            </aside>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- ==================== VIEW 4: INTEGRITY CHECKER ==================== -->
+                <section id="view-integrity" class="module-view" hidden>
+                    <div class="grid-two-col">
+                        <section class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <h2>Reference Data (Trusted Baseline)</h2>
+                                    <p class="panel-desc">Stored reference Merkle root and block hashes in session memory.</p>
+                                </div>
+                                <button type="button" class="btn btn-secondary btn-sm" id="int-use-current-ref-btn">Use Current Tree</button>
+                            </div>
+                            <dl class="telemetry-list">
+                                <div class="telemetry-row">
+                                    <dt>Reference Dataset</dt>
+                                    <dd id="int-ref-name">None stored</dd>
+                                </div>
+                                <div class="telemetry-row">
+                                    <dt>Block Count / Block Size</dt>
+                                    <dd id="int-ref-blocks">—</dd>
+                                </div>
+                                <div class="telemetry-row">
+                                    <dt>Reference Root</dt>
+                                    <dd><code class="hash-wrap" id="int-ref-root">—</code></dd>
+                                </div>
+                            </dl>
+                            <div class="info-note mt-12">
+                                <strong>Algorithm Note:</strong> Primary recursive <code>LOCATE-TAMPER(a, b)</code> assumes both trees have the <em>same number of blocks</em> (identical topology). When block count changes, MerkleGuard also detects added, removed, and structural differences.
+                            </div>
+                        </section>
+
+                        <section class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <h2>Current / Suspect Data to Verify</h2>
+                                    <p class="panel-desc">Rebuilds a second Merkle Tree using the reference block size and compares roots.</p>
+                                </div>
+                            </div>
+
+                            <div class="tab-bar" role="tablist">
+                                <button type="button" class="tab-btn is-active" data-int-tab="text">Suspect Text</button>
+                                <button type="button" class="tab-btn" data-int-tab="file">Suspect File</button>
+                            </div>
+
+                            <div id="int-pane-text" class="tab-pane is-active">
+                                <textarea id="int-suspect-text" class="code-textarea" rows="5" placeholder="Enter modified or suspect text to compare against the reference tree..."></textarea>
+                            </div>
+                            <div id="int-pane-file" class="tab-pane" hidden>
+                                <label for="int-suspect-file" class="dropzone dropzone-compact">
+                                    <input type="file" id="int-suspect-file" class="visually-hidden">
+                                    <span class="dropzone-title">Select suspect file for comparison</span>
+                                    <span class="dropzone-sub" id="int-suspect-file-info">Raw bytes compared against reference</span>
+                                </label>
+                            </div>
+
+                            <div class="btn-group mt-12">
+                                <button type="button" class="btn btn-primary" id="int-compare-btn">Compare &amp; Detect Tampering</button>
+                                <button type="button" class="btn btn-secondary" id="int-load-tamper-demo-btn">Load Tampered Demo Data</button>
+                            </div>
+                        </section>
+                    </div>
+
+                    <section class="panel mt-16" id="int-results-panel" hidden>
+                        <div class="status-banner" id="int-status-banner">
+                            <div class="status-banner-title" id="int-status-title">DATA INTEGRITY VERIFIED</div>
+                            <p class="status-banner-desc" id="int-status-desc"></p>
+                        </div>
+
+                        <div class="stat-pills-grid mt-12">
+                            <div class="stat-mini">
+                                <span class="stat-mini-label">Modifications Found</span>
+                                <strong id="int-res-modcount">0</strong>
+                            </div>
+                            <div class="stat-mini">
+                                <span class="stat-mini-label">Node Comparisons</span>
+                                <strong id="int-res-comps">0</strong>
+                            </div>
+                            <div class="stat-mini">
+                                <span class="stat-mini-label">Subtrees Pruned</span>
+                                <strong id="int-res-pruned">0</strong>
+                            </div>
+                            <div class="stat-mini">
+                                <span class="stat-mini-label">Comparison Mode</span>
+                                <strong id="int-res-algo">—</strong>
+                            </div>
+                        </div>
+
+                        <div class="btn-group mt-12">
+                            <button type="button" class="btn btn-secondary btn-sm" id="int-highlight-explorer-btn">Highlight Tampered Branches in Tree Explorer</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="int-export-report-btn">Export Integrity Report (JSON)</button>
+                        </div>
+
+                        <div class="table-scroll mt-16">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Block #</th>
+                                        <th>Status</th>
+                                        <th>Original Size</th>
+                                        <th>Current Size</th>
+                                        <th>Original Leaf Hash</th>
+                                        <th>Current Leaf Hash</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="int-modified-tbody"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- ==================== VIEW 5: PROOF GENERATOR ==================== -->
+                <section id="view-proof-gen" class="module-view" hidden>
+                    <section class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2>Generate Merkle Audit Proof</h2>
+                                <p class="panel-desc">Compute the O(log n) sibling authentication path needed to prove a single block belongs to the current Merkle Root.</p>
+                            </div>
+                        </div>
+
+                        <div class="inline-form-row">
+                            <div class="form-field-grow">
+                                <label for="pg-block-select" class="field-label">Select Block Index</label>
+                                <select id="pg-block-select" class="select-input"></select>
+                            </div>
+                            <button type="button" class="btn btn-primary" id="pg-generate-btn">Generate Proof</button>
+                            <button type="button" class="btn btn-secondary" id="pg-export-json-btn" disabled>Export Proof JSON</button>
+                        </div>
+
+                        <div id="pg-output-area" class="mt-16" hidden>
+                            <div class="stat-pills-grid">
+                                <div class="stat-mini">
+                                    <span class="stat-mini-label">Selected Block</span>
+                                    <strong id="pg-out-index">—</strong>
+                                </div>
+                                <div class="stat-mini">
+                                    <span class="stat-mini-label">Proof Siblings</span>
+                                    <strong id="pg-out-len">—</strong>
+                                </div>
+                                <div class="stat-mini">
+                                    <span class="stat-mini-label">Upper Bound ceil(log₂ n)</span>
+                                    <strong id="pg-out-bound">—</strong>
+                                </div>
+                            </div>
+
+                            <div class="grid-two-col mt-12">
+                                <div class="root-result-box">
+                                    <span class="field-label">Leaf Hash H(0x00 || block)</span>
+                                    <code class="hash-display" id="pg-out-leaf">—</code>
+                                </div>
+                                <div class="root-result-box">
+                                    <span class="field-label">Expected Merkle Root</span>
+                                    <code class="hash-display" id="pg-out-root">—</code>
+                                </div>
+                            </div>
+
+                            <div class="mt-12">
+                                <span class="field-label">Selected Block Safe Preview</span>
+                                <div class="preview-box" id="pg-out-preview">—</div>
+                            </div>
+
+                            <div class="btn-group mt-12">
+                                <button type="button" class="btn btn-secondary btn-sm" id="pg-highlight-btn">Highlight Path in Tree Explorer</button>
+                                <button type="button" class="btn btn-primary btn-sm" id="pg-send-to-verifier-btn">Send to Proof Verifier</button>
+                            </div>
+
+                            <h3 class="subsection-title mt-16">Authentication Path Siblings</h3>
+                            <div class="table-scroll">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Step</th>
+                                            <th>Level</th>
+                                            <th>Sibling Index</th>
+                                            <th>Sibling Position</th>
+                                            <th>Sibling Hash (32-byte digest hex)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="pg-steps-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- ==================== VIEW 6: PROOF VERIFIER ==================== -->
+                <section id="view-proof-verify" class="module-view" hidden>
+                    <div class="grid-two-col">
+                        <section class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <h2>1. Proof &amp; Expected Root</h2>
+                                    <p class="panel-desc">Use the last generated proof or import an exported JSON proof file.</p>
+                                </div>
+                            </div>
+
+                            <div class="btn-group mb-12">
+                                <button type="button" class="btn btn-secondary btn-sm" id="pv-load-last-btn">Load Last Generated Proof</button>
+                                <label for="pv-import-file" class="btn btn-secondary btn-sm file-btn-label">
+                                    Import Proof JSON File
+                                    <input type="file" id="pv-import-file" accept=".json,application/json" class="visually-hidden">
+                                </label>
+                            </div>
+
+                            <label for="pv-proof-json" class="field-label">Proof JSON Payload</label>
+                            <textarea id="pv-proof-json" class="code-textarea" rows="8" placeholder='{"merkleRoot": "...", "proofSteps": [{"side": "RIGHT", "siblingHash": "..."}]}'></textarea>
+
+                            <label for="pv-expected-root" class="field-label mt-12">Expected Merkle Root (64-char hex)</label>
+                            <input type="text" id="pv-expected-root" class="text-input mono-input" placeholder="64-character hexadecimal SHA-256 root">
+                        </section>
+
+                        <section class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <h2>2. Block Data to Verify</h2>
+                                    <p class="panel-desc">Supply the candidate block bytes (from current dataset, UTF-8 text, or file).</p>
+                                </div>
+                            </div>
+
+                            <div class="tab-bar" role="tablist">
+                                <button type="button" class="tab-btn is-active" data-pv-tab="dataset">From Current Dataset</button>
+                                <button type="button" class="tab-btn" data-pv-tab="text">Custom UTF-8 Text</button>
+                                <button type="button" class="tab-btn" data-pv-tab="file">Upload Block File</button>
+                            </div>
+
+                            <div id="pv-pane-dataset" class="tab-pane is-active">
+                                <label for="pv-dataset-block-select" class="field-label">Select Block from Active Dataset</label>
+                                <select id="pv-dataset-block-select" class="select-input"></select>
+                                <div class="preview-box mt-8" id="pv-dataset-block-preview">No active dataset loaded.</div>
+                            </div>
+
+                            <div id="pv-pane-text" class="tab-pane" hidden>
+                                <label for="pv-custom-text" class="field-label">Candidate Block Text (UTF-8)</label>
+                                <textarea id="pv-custom-text" class="code-textarea" rows="5" placeholder="Enter exact block text (or tampered text to observe verification failure)..."></textarea>
+                            </div>
+
+                            <div id="pv-pane-file" class="tab-pane" hidden>
+                                <label for="pv-block-file" class="dropzone dropzone-compact">
+                                    <input type="file" id="pv-block-file" class="visually-hidden">
+                                    <span class="dropzone-title">Select raw block file</span>
+                                    <span class="dropzone-sub" id="pv-block-file-info">Entire file treated as candidate block bytes</span>
+                                </label>
+                            </div>
+
+                            <div class="btn-group mt-16">
+                                <button type="button" class="btn btn-primary" id="pv-verify-btn">Verify Proof Step-by-Step</button>
+                            </div>
+
+                            <div class="info-note mt-12">
+                                <strong>Scope &amp; Authenticity Notice:</strong> Verification proves block membership relative to the supplied <code>expectedRoot</code>. It does not independently authenticate who issued the root (digital signatures / PKI are out of scope).
+                            </div>
+                        </section>
+                    </div>
+
+                    <section class="panel mt-16" id="pv-results-panel" hidden>
+                        <div class="status-banner" id="pv-status-banner">
+                            <div class="status-banner-title" id="pv-status-title">PROOF VALID</div>
+                            <p class="status-banner-desc" id="pv-status-desc"></p>
+                        </div>
+
+                        <div class="grid-two-col mt-12">
+                            <div class="root-result-box">
+                                <span class="field-label">Computed Root</span>
+                                <code class="hash-display" id="pv-res-computed">—</code>
+                            </div>
+                            <div class="root-result-box">
+                                <span class="field-label">Expected Root</span>
+                                <code class="hash-display" id="pv-res-expected">—</code>
+                            </div>
+                        </div>
+
+                        <h3 class="subsection-title mt-16">Step-by-Step Hash Reconstruction</h3>
+                        <div class="table-scroll">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Step</th>
+                                        <th>Rule / Concatenation</th>
+                                        <th>Sibling Side</th>
+                                        <th>Sibling Hash</th>
+                                        <th>Output Digest</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pv-trace-tbody"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- ==================== VIEW 7: BLOCK UPDATER ==================== -->
+                <section id="view-updater" class="module-view" hidden>
+                    <section class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2>Single-Block Tree Update — O(log n)</h2>
+                                <p class="panel-desc">Update one block in the active tree by recomputing only its leaf and O(log n) ancestor path.</p>
+                            </div>
+                        </div>
+
+                        <div class="info-note mb-12">
+                            <strong>Update vs Verification:</strong> Updating the active tree mutates the current working tree to reflect an intentional edit while keeping any previously saved <em>Reference Tree</em> untouched so you can still detect the change in the Integrity Checker.
+                        </div>
+
+                        <div class="grid-two-col">
+                            <div>
+                                <label for="upd-block-select" class="field-label">Select Block to Update</label>
+                                <select id="upd-block-select" class="select-input"></select>
+
+                                <span class="field-label mt-12">Current Block Safe Preview</span>
+                                <div class="preview-box" id="upd-current-preview">Build a tree first to select a block.</div>
+                            </div>
+
+                            <div>
+                                <label for="upd-new-text" class="field-label">New Block Content (UTF-8 Text)</label>
+                                <textarea id="upd-new-text" class="code-textarea" rows="4" placeholder="Enter replacement content for the selected block..."></textarea>
+
+                                <div class="inline-form-row mt-8">
+                                    <label for="upd-new-file" class="btn btn-secondary btn-sm file-btn-label">
+                                        Or Load Replacement Bytes from File
+                                        <input type="file" id="upd-new-file" class="visually-hidden">
+                                    </label>
+                                    <span class="muted-sm" id="upd-file-badge"></span>
+                                </div>
+
+                                <div class="btn-group mt-12">
+                                    <button type="button" class="btn btn-primary" id="upd-apply-btn">Apply O(log n) Block Update</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="upd-results-area" class="mt-16" hidden>
+                            <div class="stat-pills-grid">
+                                <div class="stat-mini">
+                                    <span class="stat-mini-label">Hashes Recomputed</span>
+                                    <strong id="upd-res-recomputed">0</strong>
+                                </div>
+                                <div class="stat-mini">
+                                    <span class="stat-mini-label">Unaffected Nodes Preserved</span>
+                                    <strong id="upd-res-preserved">0</strong>
+                                </div>
+                                <div class="stat-mini">
+                                    <span class="stat-mini-label">Total Tree Nodes</span>
+                                    <strong id="upd-res-total">0</strong>
+                                </div>
+                            </div>
+
+                            <div class="grid-two-col mt-12">
+                                <div class="root-result-box">
+                                    <span class="field-label">Previous Block Hash</span>
+                                    <code class="hash-display" id="upd-prev-block-hash">—</code>
+                                    <span class="field-label mt-8">Updated Block Hash</span>
+                                    <code class="hash-display" id="upd-new-block-hash">—</code>
+                                </div>
+                                <div class="root-result-box">
+                                    <span class="field-label">Previous Merkle Root</span>
+                                    <code class="hash-display" id="upd-prev-root">—</code>
+                                    <span class="field-label mt-8">Updated Merkle Root</span>
+                                    <code class="hash-display" id="upd-new-root">—</code>
+                                </div>
+                            </div>
+
+                            <div class="btn-group mt-12">
+                                <button type="button" class="btn btn-secondary btn-sm" id="upd-highlight-explorer-btn">Inspect Updated Path in Tree Explorer</button>
+                            </div>
+
+                            <h3 class="subsection-title mt-16">Updated Authentication Path</h3>
+                            <div class="table-scroll">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Level</th>
+                                            <th>Node Index</th>
+                                            <th>Action</th>
+                                            <th>Previous Hash</th>
+                                            <th>Updated Hash</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="upd-path-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- ==================== VIEW 8: COMPLEXITY ANALYSIS ==================== -->
+                <section id="view-complexity" class="module-view" hidden>
+                    <section class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2>Asymptotic Complexity Summary</h2>
+                                <p class="panel-desc">Let <code>n</code> = number of blocks, <code>N</code> = total input bytes, and <code>k</code> = modified blocks. Tree-level counts treat 65-byte internal hashes as <code>Θ(1)</code> operations.</p>
+                            </div>
+                        </div>
+
+                        <div class="table-scroll">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Operation</th>
+                                        <th>Time Complexity</th>
+                                        <th>Extra Space</th>
+                                        <th>Explanation</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Leaf Hashing</td>
+                                        <td><code>O(N)</code> byte processing</td>
+                                        <td><code>O(n)</code> hashes</td>
+                                        <td>Each byte of the N-byte input is processed once with prefix <code>0x00</code>.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Merkle Tree Construction</td>
+                                        <td><code>Θ(n)</code> hash operations</td>
+                                        <td><code>Θ(n)</code></td>
+                                        <td>Total internal + leaf nodes is strictly less than <code>2n</code>.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Generate One Proof</td>
+                                        <td><code>O(log n)</code></td>
+                                        <td><code>O(log n)</code> proof size</td>
+                                        <td>Collects at most one sibling hash per level (height = <code>⌈log₂ n⌉</code>).</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Verify One Proof</td>
+                                        <td><code>O(log n)</code> hash operations</td>
+                                        <td><code>O(1)</code> extra</td>
+                                        <td>Recomputes <code>⌈log₂ n⌉ + 1</code> hashes iteratively using a single 32-byte accumulator.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Update One Block</td>
+                                        <td><code>O(log n)</code></td>
+                                        <td><code>O(1)</code> extra</td>
+                                        <td>Recomputes only the leaf and its ancestor path up to the root.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Locate k Modified Blocks</td>
+                                        <td><code>O(k log n)</code>; worst <code>O(n)</code></td>
+                                        <td><code>O(log n)</code> recursion</td>
+                                        <td>Prunes every matching subtree immediately; explores at most <code>k</code> root-to-leaf paths.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <div class="grid-two-col mt-16">
+                        <section class="panel">
+                            <h2>Master Theorem Derivation (Tree Construction)</h2>
+                            <div class="math-card">
+                                <div class="math-formula">T(n) = 2T(n / 2) + Θ(1)</div>
+                                <ul class="clean-list">
+                                    <li><strong>Branching factor:</strong> <code>a = 2</code> subtrees</li>
+                                    <li><strong>Subproblem shrink factor:</strong> <code>b = 2</code></li>
+                                    <li><strong>Combine cost per node:</strong> <code>f(n) = Θ(1)</code> (one 65-byte SHA-256 call)</li>
+                                    <li><strong>Critical polynomial:</strong> <code>n^(log_b a) = n^(log₂ 2) = n¹ = n</code></li>
+                                    <li><strong>Case 1 Check:</strong> <code>f(n) = O(n^(1 − ε))</code> for <code>ε = 1</code></li>
+                                    <li><strong>Conclusion:</strong> <code>T(n) = Θ(n)</code> hash operations</li>
+                                </ul>
+                            </div>
+
+                            <h3 class="subsection-title mt-16">Level-by-Level Geometric Bound</h3>
+                            <div class="math-card">
+                                <div class="math-formula">n + ⌈n/2⌉ + ⌈n/4⌉ + ... + 1 &lt; 2n</div>
+                                <p class="muted-sm">
+                                    When <code>n = 2^h</code>, the exact number of nodes is <code>n + n/2 + n/4 + ... + 1 = 2n − 1 &lt; 2n</code>, with <code>n − 1</code> internal hashes and <code>n</code> leaf hashes. With odd-node promotion, no node is duplicated, so internal levels never exceed <code>⌈n / 2^k⌉</code>.
+                                </p>
+                            </div>
+                        </section>
+
+                        <section class="panel">
+                            <h2>Interactive Logarithmic Proof Scaling</h2>
+                            <p class="panel-desc">Explore how Merkle proofs scale versus full-dataset hashing (e.g., 1 GiB split into 1 KiB blocks has <code>n = 2²⁰ = 1,048,576</code> blocks).</p>
+
+                            <div class="inline-form-row">
+                                <div class="form-field-grow">
+                                    <label for="comp-n-input" class="field-label">Number of Blocks (n)</label>
+                                    <input type="number" id="comp-n-input" class="text-input" min="1" max="1000000000" value="1048576">
+                                </div>
+                                <button type="button" class="btn btn-secondary" id="comp-preset-1gib-btn">1 GiB / 1 KiB (2²⁰)</button>
+                            </div>
+
+                            <div class="stat-pills-grid mt-12">
+                                <div class="stat-mini">
+                                    <span class="stat-mini-label">Tree Height ⌈log₂ n⌉</span>
+                                    <strong id="comp-out-height">20</strong>
+                                </div>
+                                <div class="stat-mini">
+                                    <span class="stat-mini-label">Max Tree Nodes (&lt; 2n)</span>
+                                    <strong id="comp-out-nodes">2,097,151</strong>
+                                </div>
+                                <div class="stat-mini">
+                                    <span class="stat-mini-label">Max Proof Size</span>
+                                    <strong id="comp-out-proofbytes">640 B (20 hashes)</strong>
+                                </div>
+                                <div class="stat-mini">
+                                    <span class="stat-mini-label">Verify Hash Ops</span>
+                                    <strong id="comp-out-verifyops">21 hashes</strong>
+                                </div>
+                            </div>
+
+                            <div class="info-note mt-12">
+                                <strong>Important Distinction:</strong> Processing the entire dataset takes <code>O(N)</code> time (e.g., reading 1 GiB). Verifying a single 1 KiB block using a Merkle proof reads only 1 KiB + 640 bytes and executes just 21 SHA-256 operations!
+                            </div>
+                        </section>
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 9: BENCHMARK LAB ==================== -->
+                <section id="view-benchmark" class="module-view" hidden>
+                    <section class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2>Empirical Benchmark Laboratory</h2>
+                                <p class="panel-desc">Measures actual browser execution times using <code>performance.now()</code> across multiple trials.</p>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-sm" id="bench-export-csv-btn" disabled>Export CSV</button>
+                        </div>
+
+                        <div class="bench-controls-grid">
+                            <div>
+                                <span class="field-label">Block Counts (n)</span>
+                                <div class="checkbox-group">
+                                    <label class="checkbox-label"><input type="checkbox" class="bench-size-cb" value="100" checked> 100</label>
+                                    <label class="checkbox-label"><input type="checkbox" class="bench-size-cb" value="500" checked> 500</label>
+                                    <label class="checkbox-label"><input type="checkbox" class="bench-size-cb" value="1000" checked> 1,000</label>
+                                    <label class="checkbox-label"><input type="checkbox" class="bench-size-cb" value="5000" checked> 5,000</label>
+                                    <label class="checkbox-label"><input type="checkbox" class="bench-size-cb" value="10000"> 10,000</label>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="bench-blocksize" class="field-label">Synthetic Block Size</label>
+                                <select id="bench-blocksize" class="select-input">
+                                    <option value="256" selected>256 bytes</option>
+                                    <option value="512">512 bytes</option>
+                                    <option value="1024">1024 bytes</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="bench-trials" class="field-label">Trials per Size</label>
+                                <select id="bench-trials" class="select-input">
+                                    <option value="2">2 trials</option>
+                                    <option value="3" selected>3 trials</option>
+                                    <option value="5">5 trials</option>
+                                </select>
+                            </div>
+                            <div class="btn-group align-end">
+                                <button type="button" class="btn btn-primary" id="bench-run-btn">Run Live Benchmark</button>
+                                <button type="button" class="btn btn-secondary" id="bench-stop-btn" disabled>Stop</button>
+                            </div>
+                        </div>
+
+                        <div id="bench-progress-wrap" class="progress-wrap mt-12" hidden>
+                            <div class="progress-track">
+                                <div class="progress-bar" id="bench-progress-bar" style="width: 0%"></div>
+                            </div>
+                            <span class="muted-sm" id="bench-progress-text">Preparing...</span>
+                        </div>
+
+                        <div class="info-note mt-12">
+                            <strong>Measurement Limitations &amp; Noise:</strong> Browser timings include Web Crypto Promise scheduling overhead, IPC marshalling per <code>crypto.subtle.digest</code> call, JIT warmup, and OS background load. Sub-millisecond operations like synchronous proof generation may sit near browser timer resolution clamps.
+                        </div>
+                    </section>
+
+                    <div class="grid-two-col mt-16">
+                        <section class="panel">
+                            <h3>Tree Construction: Measured vs Theoretical Θ(n)</h3>
+                            <div id="bench-chart-build" class="chart-container"></div>
+                        </section>
+                        <section class="panel">
+                            <h3>Logarithmic Operations: Proof, Update &amp; 1-Block Tamper</h3>
+                            <div id="bench-chart-log" class="chart-container"></div>
+                        </section>
+                    </div>
+
+                    <section class="panel mt-16">
+                        <h3>Measured Timing Table (Milliseconds — Min / Avg / Max)</h3>
+                        <div class="table-scroll">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Blocks (n)</th>
+                                        <th>Height</th>
+                                        <th>Build (Min / Avg / Max)</th>
+                                        <th>Proof Gen (Avg)</th>
+                                        <th>Proof Verify (Avg)</th>
+                                        <th>Block Update (Avg)</th>
+                                        <th>Tamper 1-Blk (Avg)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="bench-results-tbody">
+                                    <tr>
+                                        <td colspan="7" class="table-empty">No benchmark run executed yet. Click "Run Live Benchmark" above.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- ==================== VIEW 10: EXPORT CENTER ==================== -->
+                <section id="view-export" class="module-view" hidden>
+                    <div class="grid-two-col">
+                        <section class="panel">
+                            <h2>Download Structured Reports</h2>
+                            <p class="panel-desc">Export verified outputs computed during your current session.</p>
+
+                            <div class="export-cards-list">
+                                <div class="export-item">
+                                    <div>
+                                        <strong>Merkle Root Report (JSON)</strong>
+                                        <p class="muted-sm">Root digest, dataset size, chunk size, block count, and timestamp.</p>
+                                    </div>
+                                    <button type="button" class="btn btn-secondary btn-sm" id="exp-root-btn">Download JSON</button>
+                                </div>
+                                <div class="export-item">
+                                    <div>
+                                        <strong>Full Tree Metadata &amp; Block Hashes (JSON)</strong>
+                                        <p class="muted-sm">All leaf block hashes, sizes, level node counts, and promotion stats.</p>
+                                    </div>
+                                    <button type="button" class="btn btn-secondary btn-sm" id="exp-tree-btn">Download JSON</button>
+                                </div>
+                                <div class="export-item">
+                                    <div>
+                                        <strong>Last Generated Merkle Proof (JSON)</strong>
+                                        <p class="muted-sm">Portable audit proof with sibling hashes and LEFT/RIGHT directions.</p>
+                                    </div>
+                                    <button type="button" class="btn btn-secondary btn-sm" id="exp-proof-btn">Download JSON</button>
+                                </div>
+                                <div class="export-item">
+                                    <div>
+                                        <strong>Integrity Comparison Report (JSON)</strong>
+                                        <p class="muted-sm">Reference vs current roots, modified block indices, and pruning stats.</p>
+                                    </div>
+                                    <button type="button" class="btn btn-secondary btn-sm" id="exp-integrity-btn">Download JSON</button>
+                                </div>
+                                <div class="export-item">
+                                    <div>
+                                        <strong>Benchmark Results (CSV)</strong>
+                                        <p class="muted-sm">Min/avg/max timing table across all tested block counts.</p>
+                                    </div>
+                                    <button type="button" class="btn btn-secondary btn-sm" id="exp-benchmark-btn">Download CSV</button>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="panel">
+                            <h2>Validate &amp; Inspect Imported JSON</h2>
+                            <p class="panel-desc">Safely parse and validate exported MerkleGuard JSON files without executing scripts or trusting unverified roots.</p>
+
+                            <label for="exp-import-file" class="dropzone dropzone-compact">
+                                <input type="file" id="exp-import-file" accept=".json,application/json" class="visually-hidden">
+                                <span class="dropzone-title">Upload JSON artifact to validate &amp; inspect</span>
+                                <span class="dropzone-sub">Checks JSON structure and SHA-256 hex digest validity</span>
+                            </label>
+
+                            <div id="exp-inspect-output" class="mt-12" hidden>
+                                <div class="badge badge-green mb-8" id="exp-inspect-status">Valid JSON</div>
+                                <pre class="json-pre" id="exp-inspect-pre"></pre>
+                            </div>
+                        </section>
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 11: ABOUT & ALGORITHM GUIDE ==================== -->
+                <section id="view-about" class="module-view" hidden>
+                    <div class="grid-two-col">
+                        <section class="panel">
+                            <h2>Official Project Details</h2>
+                            <dl class="telemetry-list">
+                                <div class="telemetry-row">
+                                    <dt>Project Title</dt>
+                                    <dd>MerkleGuard: A Web-Based Merkle Tree Data Integrity Verifier</dd>
+                                </div>
+                                <div class="telemetry-row">
+                                    <dt>University &amp; Department</dt>
+                                    <dd>Namal University Mianwali — Department of Computer Science</dd>
+                                </div>
+                                <div class="telemetry-row">
+                                    <dt>Course</dt>
+                                    <dd>Analysis of Algorithms (CSC-232)</dd>
+                                </div>
+                                <div class="telemetry-row">
+                                    <dt>Instructor</dt>
+                                    <dd>Mr. Muhammad Shahzad Arif</dd>
+                                </div>
+                                <div class="telemetry-row">
+                                    <dt>Group ID</dt>
+                                    <dd>AoA-Fall-7</dd>
+                                </div>
+                                <div class="telemetry-row">
+                                    <dt>Team Members</dt>
+                                    <dd>
+                                        <div>Allah Ditta (<code>NUM-BSCS-2024-10</code>)</div>
+                                        <div>Asad Ullah Khan (<code>NUM-BSCS-2024-17</code>)</div>
+                                    </dd>
+                                </div>
+                            </dl>
+                        </section>
+
+                        <section class="panel">
+                            <h2>Algorithmic Workflow &amp; Security Principles</h2>
+                            <ol class="clean-ordered-list">
+                                <li><strong>Chunking:</strong> Input text (UTF-8) or raw binary file bytes are split into fixed-size blocks (default 1024 B).</li>
+                                <li><strong>Leaf Hashing:</strong> Every block is prefixed with binary byte <code>0x00</code> and hashed via SHA-256.</li>
+                                <li><strong>Internal Hashing:</strong> Adjacent pairs are combined as <code>H(0x01 || left32 || right32)</code> over raw 32-byte digests.</li>
+                                <li><strong>Odd-Node Promotion:</strong> An unpaired node at the end of a level is promoted unchanged to prevent duplicate-leaf second-preimage ambiguity.</li>
+                                <li><strong>Tamper Localization:</strong> Recursive subtree comparison stops whenever two subtree hashes match, isolating <code>k</code> modified blocks in <code>O(k log n)</code> time.</li>
+                                <li><strong>Integrity vs Authenticity:</strong> Merkle trees detect accidental corruption or tampering relative to a known root, but do not authenticate who created the root without digital signatures (out of scope).</li>
+                            </ol>
+
+                            <h3 class="subsection-title mt-16">Real-World Applications</h3>
+                            <ul class="clean-list">
+                                <li><strong>Bitcoin:</strong> Summarizes block transactions in the block header for SPV verification.</li>
+                                <li><strong>Certificate Transparency (RFC 6962):</strong> Proves append-only inclusion of TLS certificates.</li>
+                                <li><strong>Apache Cassandra:</strong> Anti-entropy replica repair via Merkle tree comparison.</li>
+                                <li><strong>BitTorrent v2 &amp; Git:</strong> Piece-level verification and content-addressed DAG integrity.</li>
+                            </ul>
+                        </section>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirm-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+        <div class="modal-card">
+            <h2 id="confirm-modal-title">Confirm Action</h2>
+            <p id="confirm-modal-message">Are you sure?</p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="confirm-modal-cancel">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirm-modal-ok">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>

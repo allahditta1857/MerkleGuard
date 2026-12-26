@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MerkleGuard — Browser Test Runner</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <style>
+        .runner-wrap {
+            max-width: 960px;
+            margin: 32px auto;
+            padding: 0 20px 48px;
+        }
+        .suite-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 18px;
+            margin-top: 16px;
+        }
+        .test-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .test-row:last-child { border-bottom: none; }
+        .test-err {
+            color: #F87171;
+            font-size: 12px;
+            margin-top: 4px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <main class="runner-wrap">
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h1>MerkleGuard Browser Automated Test Suite</h1>
+                    <p class="panel-desc">Executes Web Crypto SHA-256 vectors, chunking, tree construction, odd-node promotion, proofs, tamper localization, and O(log n) updates directly in the browser.</p>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-primary" id="run-tests-btn">Re-Run All Tests</button>
+                    <a href="../index.html" class="btn btn-secondary">Back to MerkleGuard App</a>
+                </div>
+            </div>
+            <div id="summary-banner" class="status-banner is-success" hidden>
+                <div class="status-banner-title" id="summary-title">Running...</div>
+                <p class="status-banner-desc" id="summary-desc"></p>
+            </div>
+        </div>
+
+        <div id="suites-container"></div>
+    </main>
+
+    <script type="module">
+        import { hashingSuite } from './test-hashing.js';
+        import { chunkingSuite } from './test-chunking.js';
+        import { merkleTreeSuite } from './test-merkle-tree.js';
+        import { proofSuite } from './test-proofs.js';
+        import { tamperSuite } from './test-tamper.js';
+        import { updateSuite } from './test-update.js';
+
+        const suites = [
+            hashingSuite,
+            chunkingSuite,
+            merkleTreeSuite,
+            proofSuite,
+            tamperSuite,
+            updateSuite
+        ];
+
+        async function runAll() {
+            const container = document.getElementById('suites-container');
+            const banner = document.getElementById('summary-banner');
+            const title = document.getElementById('summary-title');
+            const desc = document.getElementById('summary-desc');
+            container.innerHTML = '';
+
+            let passed = 0;
+            let failed = 0;
+
+            for (const suite of suites) {
+                const res = await suite.run();
+                const card = document.createElement('section');
+                card.className = 'suite-card';
+                const h2 = document.createElement('h2');
+                h2.textContent = res.name;
+                card.appendChild(h2);
+
+                for (const item of res.results) {
+                    const row = document.createElement('div');
+                    row.className = 'test-row';
+
+                    const left = document.createElement('div');
+                    const lbl = document.createElement('div');
+                    lbl.textContent = item.label;
+                    left.appendChild(lbl);
+                    if (!item.passed) {
+                        const err = document.createElement('div');
+                        err.className = 'test-err';
+                        err.textContent = item.error;
+                        left.appendChild(err);
+                        failed++;
+                    } else {
+                        passed++;
+                    }
+
+                    const badge = document.createElement('span');
+                    badge.className = `badge ${item.passed ? 'badge-green' : 'badge-red'}`;
+                    badge.textContent = item.passed ? 'PASS' : 'FAIL';
+
+                    row.appendChild(left);
+                    row.appendChild(badge);
+                    card.appendChild(row);
+                }
+
+                container.appendChild(card);
+            }
+
+            banner.hidden = false;
+            banner.className = `status-banner ${failed === 0 ? 'is-success' : 'is-danger'}`;
+            title.textContent = failed === 0 ? 'ALL BROWSER TESTS PASSED' : 'SOME TESTS FAILED';
+            desc.textContent = `${passed} passed, ${failed} failed across ${suites.length} test suites.`;
+        }
+
+        document.getElementById('run-tests-btn').addEventListener('click', runAll);
+        runAll();
+    </script>
+</body>
+</html>
